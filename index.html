@@ -5,72 +5,103 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Lezzet Durağı</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
-body{background:#f3f4f6;color:#111827;padding-bottom:80px}
-.top{position:sticky;top:0;background:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;z-index:10}
-.logo{width:38px;height:38px;border-radius:10px;background:#ff5a1f;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
-.btn-dark{background:#111827;color:#fff;border:0;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700}
-.wrap{max-width:520px;margin:0 auto;padding:14px}
-.cards{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px}
-.card{min-width:220px;padding:16px;border-radius:18px;color:#fff;flex-shrink:0}
-.c1{background:linear-gradient(135deg,#4f46e5,#7c3aed)}.c2{background:linear-gradient(135deg,#ea580c,#dc2626)}.c3{background:linear-gradient(135deg,#059669,#0d9488)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.qbtn{background:#fff;border:1px solid #e5e7eb;padding:12px 6px;border-radius:14px;font-size:11px;font-weight:700;text-align:center}
-.item{background:#fff;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.pic{width:68px;height:68px;border-radius:14px;background:#fff7ed;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
-.add{background:#ff5a1f;color:#fff;border:0;padding:6px 12px;border-radius:10px;font-weight:800;font-size:12px}
-.bar{position:fixed;bottom:60px;left:14px;right:14px;max-width:492px;margin:0 auto;background:#ff5a1f;color:#fff;padding:14px;border-radius:16px;display:none;justify-content:space-between;font-weight:800}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e7eb;display:flex;justify-content:space-around;padding:10px 0;font-size:11px;font-weight:700}
-.mod{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
-.mbox{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:350px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#FAF7F2;color:#2B1E16;padding-bottom:85px}
+.top{position:sticky;top:0;background:#FFFDF9;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #EFE6D8;z-index:20}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#D62828,#F77F00);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
+.wrap{max-width:540px;margin:0 auto}
+.cards{display:flex;gap:12px;overflow-x:auto;padding:14px 16px 6px;scrollbar-width:none}.cards::-webkit-scrollbar{display:none}
+.card{min-width:230px;padding:16px;border-radius:20px;color:#fff;flex-shrink:0}
+.c1{background:linear-gradient(135deg,#D62828,#E85D04)}.c2{background:linear-gradient(135deg,#F77F00,#FCBF49);color:#2B1E16}.c3{background:linear-gradient(135deg,#9E2A2B,#D62828)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 16px}
+.qbtn{background:#FFFDF9;border:1px solid #EFE6D8;padding:12px 6px;border-radius:16px;font-size:11px;font-weight:700;text-align:center}
+.item{background:#FFFDF9;border:1px solid #EFE6D8;border-radius:20px;padding:12px;display:flex;gap:12px;align-items:center;margin:0 16px 12px}
+.pic{width:76px;height:76px;border-radius:16px;background:#FFF3CD;display:flex;align-items:center;justify-content:center;font-size:36px;flex-shrink:0}
+.add{background:linear-gradient(135deg,#D62828,#F77F00);color:#fff;border:0;padding:7px 14px;border-radius:12px;font-weight:800;font-size:12px}
+.bar{position:fixed;bottom:64px;left:16px;right:16px;max-width:508px;margin:0 auto;background:#D62828;color:#fff;padding:14px 18px;border-radius:18px;display:none;justify-content:space-between;font-weight:800;z-index:25}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#FFFDF9;border-top:1px solid #EFE6D8;display:flex;justify-content:space-around;padding:10px 0;font-size:11px;font-weight:700;color:#6F5643;z-index:20}
+.mod{position:fixed;inset:0;background:rgba(43,30,22,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
+.mbox{background:#FFFDF9;border-radius:24px;padding:20px;width:100%;max-width:360px}
+#touchPad{height:220px;background:#2B1E16;border-radius:20px;margin:12px 0;position:relative;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center;color:#FCBF49;font-size:13px;font-weight:700;border:2px solid #F77F00}
+.finger{position:absolute;width:64px;height:64px;border-radius:50%;border:4px solid #FCBF49;background:rgba(252,191,73,.25);transform:translate(-50%,-50%);pointer-events:none}
+.finger.loser{border-color:#D62828;background:rgba(214,40,40,.7);transform:translate(-50%,-50%) scale(1.35)}
 </style>
 </head>
 <body>
 <div class="top">
-  <div style="display:flex;align-items:center;gap:10px"><div class="logo">🔥</div><div><b>Lezzet Durağı</b><div style="font-size:11px;color:#059669">● Masa 1 Açık</div></div></div>
-  <button class="btn-dark" onclick="kokpit()">🎛️ Kokpit</button>
+  <div style="display:flex;align-items:center;gap:10px"><div class="logo">🔥</div><div><b style="font-size:16px">Lezzet Durağı</b><div style="font-size:11px;color:#D62828;font-weight:700">● Masa 1 • Sıcak Servis</div></div></div>
+  <span style="background:#FFF3CD;color:#854D0E;padding:6px 10px;border-radius:10px;font-size:11px;font-weight:800">⚡ Taze & Sıcak</span>
 </div>
 <div id="ana" class="wrap">
   <div class="cards">
-    <div class="card c1" onclick="ekle(0);alert('🤖 Şefin seçimi sepete eklendi!')"><b>🤖 Yemek Sihirbazı</b><p style="font-size:12px;margin-top:4px">Kararsızsan tek tıkla seç →</p></div>
-    <div class="card c2" onclick="ac('rulet')"><b>🎡 Hesap Ruleti</b><p style="font-size:12px;margin-top:4px">Hesabı kim ödeyecek çevir →</p></div>
-    <div class="card c3" onclick="ac('salla')"><b>🎁 Salla Kazan</b><p style="font-size:12px;margin-top:4px">Bedava tatlı yakala →</p></div>
+    <div class="card c1" onclick="ekle(0);alert('🤖 Şefin seçimi Şeftali Kebabı sepetinize eklendi!')"><b>🤖 Şefin Önerisi</b><p style="font-size:12px;margin-top:4px">Kararsızsan tek tıkla seç →</p></div>
+    <div class="card c2" onclick="ac('rulet')"><b>👆 Parmak Ruleti (2-4 Kişi)</b><p style="font-size:12px;margin-top:4px">Parmakları koyun, hesabı ödeyecek seçilsin →</p></div>
+    <div class="card c3" onclick="ac('salla')"><b>🎁 Salla Kazan</b><p style="font-size:12px;margin-top:4px">Anında sıcak tatlı yakala →</p></div>
   </div>
   <div class="grid3">
-    <div class="qbtn" onclick="notAl('🔔 Garson Çağırıldı')">🔔<br>Garson</div>
-    <div class="qbtn" onclick="notAl('💳 Hesap İstendi')">💳<br>Hesap</div>
-    <div class="qbtn" style="background:#fffbeb" onclick="ac('puan')">⭐<br>Puanla</div>
+    <div class="qbtn" onclick="notAl('🔔 Garson Çağırıldı')"><span style="font-size:20px">🔔</span><br>Garson Çağır</div>
+    <div class="qbtn" onclick="notAl('💳 Hesap İstendi')"><span style="font-size:20px">💳</span><br>Hesap İste</div>
+    <div class="qbtn" style="background:#FFF8E7;border-color:#FDE68A;color:#92400E" onclick="ac('puan')"><span style="font-size:20px">⭐</span><br>Bizi Puanla</div>
   </div>
-  <div id="liste"></div>
+  <div id="liste" style="margin-top:6px"></div>
 </div>
-<div id="panel" class="wrap" style="display:none">
-  <div style="background:#111827;color:#fff;padding:14px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <b>🎛️ Patron Kokpiti</b><button onclick="kapatPanel()" style="background:#374151;color:#fff;border:0;padding:6px 10px;border-radius:8px">Çıkış</button>
+<div id="panel" class="wrap" style="display:none;padding:16px">
+  <div style="background:#2B1E16;color:#fff;padding:16px;border-radius:18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <b style="color:#FCBF49">🎛️ Patron Gizli Kokpiti</b><button onclick="location.href=location.pathname" style="background:#4A3525;color:#fff;border:0;padding:6px 12px;border-radius:8px;font-weight:700">Çıkış</button>
   </div>
-  <div style="background:#fff;padding:14px;border-radius:16px;margin-bottom:10px"><b>📡 Canlı Çağrı & Şikayetler</b><div id="log" style="font-size:12px;margin-top:8px;color:#6b7280">Kayıt yok.</div></div>
-  <div style="background:#fff;padding:14px;border-radius:16px"><b>📦 Stok Durumu</b><div id="stokList" style="margin-top:8px"></div></div>
+  <div style="background:#FFFDF9;padding:14px;border-radius:18px;margin-bottom:12px;border:1px solid #EFE6D8"><b>📡 Canlı Çağrı & Gizli Şikayetler</b><div id="log" style="font-size:12px;margin-top:8px;color:#6F5643">Henüz bildirim yok.</div></div>
+  <div style="background:#FFFDF9;padding:14px;border-radius:18px;border:1px solid #EFE6D8"><b>📦 Menü Stok Yönetimi</b><div id="stokList" style="margin-top:8px"></div></div>
 </div>
-<div id="bar" class="bar" onclick="sepetAc()"><span>🛍️ Sepet (<span id="adet">0</span>)</span><span id="top">0 ₺</span></div>
-<div class="nav"><span onclick="kapatPanel()">🍽️ Menü</span><span onclick="ac('rulet')">🎡 Rulet</span><span onclick="ac('salla')">🎁 Hediye</span><span onclick="sepetAc()">🛍️ Sepet</span></div>
-<div id="rulet" class="mod"><div class="mbox"><b>🎡 Hesap Ruleti</b><input id="rInp" placeholder="Ali, Veli, Can" style="width:100%;padding:10px;margin:10px 0;border:1px solid #ddd;border-radius:10px"><div id="rRes" style="font-weight:800;color:#ff5a1f;margin-bottom:10px">?</div><button class="add" style="width:100%;padding:12px" onclick="rCevir()">Çevir</button><button onclick="kapat('rulet')" style="width:100%;margin-top:6px;border:0;padding:8px;background:none">Kapat</button></div></div>
-<div id="salla" class="mod"><div class="mbox"><b>🎁 Salla Kazan</b><input id="tInp" placeholder="05XX..." style="width:100%;padding:10px;margin:10px 0;border:1px solid #ddd;border-radius:10px"><button class="add" style="width:100%;padding:12px" onclick="if(document.getElementById('tInp').value.length>9){alert('🎉 Bedava Sufle Kazandınız!');kapat('salla')}else alert('Telefon girin')">Hediyemi Al</button><button onclick="kapat('salla')" style="width:100%;margin-top:6px;border:0;padding:8px;background:none">Kapat</button></div></div>
-<div id="puan" class="mod"><div class="mbox" style="text-align:center"><b>Hizmetimizi Puanlayın</b><div style="font-size:28px;margin:12px 0"><span onclick="pVer(1)">⭐</span><span onclick="pVer(2)">⭐</span><span onclick="pVer(3)">⭐</span><span onclick="pVer(4)">⭐</span><span onclick="pVer(5)">⭐</span></div><div id="sik" style="display:none"><input id="sTxt" placeholder="Şikayetinizi yazın..." style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;margin-bottom:8px"><button class="add" style="width:100%;padding:10px" onclick="notAl('🚨 ŞİKAYET: '+document.getElementById('sTxt').value);kapat('puan')">Gizlice İlet</button></div><button onclick="kapat('puan')" style="margin-top:8px;border:0;background:none">Kapat</button></div></div>
-<div id="sepetM" class="mod"><div class="mbox"><b>🛍️ Sepetim</b><div id="sList" style="margin:10px 0;font-size:13px"></div><button class="add" style="width:100%;padding:12px;background:#059669" onclick="wp()">📲 WhatsApp Sipariş Ver</button><button onclick="kapat('sepetM')" style="width:100%;margin-top:6px;border:0;padding:8px;background:none">Kapat</button></div></div>
+<div id="bar" class="bar" onclick="sepetAc()"><span>🛍️ Sepeti Gör (<span id="adet">0</span>)</span><span id="top">0 ₺</span></div>
+<div class="nav"><span onclick="kapatAll()" style="color:#D62828">🍽️ Menü</span><span onclick="ac('rulet')">👆 Rulet</span><span onclick="ac('salla')">🎁 Hediye</span><span onclick="sepetAc()">🛍️ Sepet</span></div>
+<div id="rulet" class="mod"><div class="mbox" style="background:#2B1E16;color:#fff;text-align:center">
+  <b style="color:#FCBF49;font-size:17px">👆 Hesap Ruleti (Min 2 - Max 4)</b>
+  <p style="font-size:12px;color:#E5D3B3;margin-top:4px">2 ile 4 kişi aynı anda parmağını ekrana bastırsın!</p>
+  <div id="touchPad">2 - 4 kişi parmağını ekrana koysun...</div>
+  <div id="rRes" style="font-weight:800;color:#FCBF49;margin-bottom:10px;min-height:22px"></div>
+  <button onclick="kapat('rulet')" style="width:100%;padding:10px;border:0;border-radius:12px;background:#4A3525;color:#fff;font-weight:700">Kapat</button>
+</div></div>
+<div id="salla" class="mod"><div class="mbox" style="text-align:center"><b>🎁 Salla Kazan</b><input id="tInp" type="tel" placeholder="Telefon Numaranız (05XX...)" style="width:100%;padding:12px;margin:12px 0;border:1px solid #EFE6D8;border-radius:12px"><button class="add" style="width:100%;padding:12px" onclick="if(document.getElementById('tInp').value.length>9){alert('🎉 TEBRİKLER: Bedava Sıcak Sufle Kazandınız!');kapat('salla')}else alert('Geçerli telefon girin')">Hediyemi Göster</button><button onclick="kapat('salla')" style="width:100%;margin-top:6px;border:0;padding:8px;background:none">Kapat</button></div></div>
+<div id="puan" class="mod"><div class="mbox" style="text-align:center"><b>Hizmetimizi Puanlayın</b><div style="font-size:32px;margin:14px 0"><span onclick="pVer(1)">⭐</span><span onclick="pVer(2)">⭐</span><span onclick="pVer(3)">⭐</span><span onclick="pVer(4)">⭐</span><span onclick="pVer(5)">⭐</span></div><div id="sik" style="display:none"><textarea id="sTxt" rows="3" placeholder="Sorunu doğrudan işletme sahibine yazın..." style="width:100%;padding:10px;border:1px solid #EFE6D8;border-radius:10px;margin-bottom:8px"></textarea><button class="add" style="width:100%;padding:12px" onclick="notAl('🚨 GİZLİ ŞİKAYET: '+document.getElementById('sTxt').value);kapat('puan')">Gizlice Patrona İlet</button></div><button onclick="kapat('puan')" style="margin-top:8px;border:0;background:none">Kapat</button></div></div>
+<div id="sepetM" class="mod"><div class="mbox"><b>🛍️ Sipariş Sepetim</b><div id="sList" style="margin:12px 0;font-size:13px"></div><button class="add" style="width:100%;padding:14px;font-size:14px" onclick="wp()">📲 Komisyonsuz WhatsApp Sipariş Ver</button><button onclick="kapat('sepetM')" style="width:100%;margin-top:6px;border:0;padding:8px;background:none">Kapat</button></div></div>
 <script>
-const m=[{ad:"Şeftali Kebabı",f:340,s:1,i:"🍢"},{ad:"Karışık Pizza",f:290,s:1,i:"🍕"},{ad:"Smash Burger",f:310,s:1,i:"🍔"},{ad:"Çikolatalı Sufle",f:140,s:1,i:"🍫"}];
-let sep=[],ups=0;
-function ciz(){document.getElementById("liste").innerHTML=m.map((u,idx)=>`<div class="item" style="opacity:${u.s?1:.4}"><div class="pic">${u.i}</div><div style="flex:1"><b>${u.ad}</b><div style="color:#ff5a1f;font-weight:800;margin-top:4px">${u.f} ₺</div></div>${u.s?`<button class="add" onclick="ekle(${idx})">+ Ekle</button>`:`<b style="color:red;font-size:11px">TÜKENDİ</b>`}</div>`).join("")}
-function ekle(i){sep.push(m[i]);guncelle();if(!ups&&i<3){ups=1;if(confirm("⚡ Kasa Sihirbazı: Yanına 140₺ yerine 70₺'ye Sufle + Çay ister misiniz?"))sep.push({ad:"Sufle + Çay",f:70}),guncelle()}}
+const m=[
+  {ad:"Özel Soslu Şeftali Kebabı",d:"Mangalda Kıbrıs usulü, köz biber ve lavaş ile.",f:340,s:1,ico:"🍢"},
+  {ad:"Taş Fırın Karışık Pizza",d:"İnce İtalyan hamuru, mozzarella ve taze fesleğen.",f:290,s:1,ico:"🍕"},
+  {ad:"Double Smash Burger",d:"2x120gr dana köfte, cheddar ve baharatlı patates.",f:310,s:1,ico:"🍔"},
+  {ad:"Sıcak Çikolatalı Sufle",d:"Akışkan Belçika çikolatası ve dondurma ile.",f:140,s:1,ico:"🍫"}
+];
+let sep=[],ups=0,rTimer=null;
+function ciz(){document.getElementById("liste").innerHTML=m.map((u,i)=>`<div class="item" style="opacity:${u.s?1:.45}"><div class="pic">${u.ico}</div><div style="flex:1"><b style="font-size:15px">${u.ad}</b><p style="font-size:12px;color:#6F5643;margin:2px 0 8px">${u.d}</p><div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#D62828;font-weight:800;font-size:15px">${u.f} ₺</span>${u.s?`<button class="add" onclick="ekle(${i})">+ Ekle</button>`:`<b style="color:#D62828;font-size:11px">TÜKENDİ</b>`}</div></div></div>`).join("")}
+function ekle(i){sep.push(m[i]);guncelle();if(!ups&&i<3){ups=1;if(confirm("⚡ Kasa Sihirbazı: Yanına 140₺ yerine 70₺'ye Sufle + Çay ister misiniz?"))sep.push({ad:"⚡ Sufle + Çay",f:70}),guncelle()}}
 function guncelle(){const b=document.getElementById("bar");b.style.display=sep.length?"flex":"none";document.getElementById("adet").innerText=sep.length;document.getElementById("top").innerText=sep.reduce((a,b)=>a+b.f,0)+" ₺"}
-function sepetAc(){document.getElementById("sList").innerHTML=sep.length?sep.map(x=>`<div style="padding:6px 0;border-bottom:1px solid #eee">${x.ad} - <b>${x.f} ₺</b></div>`).join(""):"Boş";ac("sepetM")}
-function wp(){if(!sep.length)return;const t=sep.reduce((a,b)=>a+b.f,0);const d=sep.map(x=>x.ad+" "+x.f+"₺").join("%0A");window.open("https://wa.me"+d+"%0AToplam:"+t+"₺")}
-function notAl(t){alert("✅ İletildi!");const l=document.getElementById("log");if(l.innerText.includes("Kayıt"))l.innerHTML="";l.innerHTML=`<div style="padding:6px;background:#fef2f2;margin-bottom:4px;border-radius:6px"><b>${t}</b></div>`+l.innerHTML}
+function sepetAc(){document.getElementById("sList").innerHTML=sep.length?sep.map(x=>`<div style="padding:8px 0;border-bottom:1px solid #EFE6D8;display:flex;justify-content:space-between"><span>${x.ad}</span><b>${x.f} ₺</b></div>`).join(""):"Sepetiniz boş";ac("sepetM")}
+function wp(){if(!sep.length)return;const t=sep.reduce((a,b)=>a+b.f,0);const d=sep.map(x=>x.ad+" "+x.f+"₺").join("%0A");window.open("https://wa.me🔥%20YENİ%20SİPARİŞ%20(Masa%201)%0A%0A"+d+"%0A%0A💰%20Toplam:%20"+t+"₺")}
+function notAl(t){alert("✅ İletildi!");const l=document.getElementById("log");if(l.innerText.includes("Henüz"))l.innerHTML="";l.innerHTML=`<div style="padding:8px;background:#FEF2F2;margin-bottom:6px;border-radius:8px;color:#D62828"><b>${t}</b></div>`+l.innerHTML}
 function pVer(p){if(p>=4){alert("🎉 Teşekkürler! Google Haritalar açılıyor.");kapat("puan");window.open("https://google.com")}else document.getElementById("sik").style.display="block"}
-function rCevir(){const a=document.getElementById("rInp").value.split(",").filter(x=>x.trim());if(a.length<2)return alert("2 isim yazın");document.getElementById("rRes").innerText="💸 ÖDEYECEK: "+a[Math.floor(Math.random()*a.length)].toUpperCase()}
-function kokpit(){if(prompt("Şifre (1234):")!=="1234")return;document.getElementById("ana").style.display="none";document.getElementById("panel").style.display="block";document.getElementById("stokList").innerHTML=m.map((u,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${u.ad}</span><button class="add" onclick="m[${i}].s=m[${i}].s?0:1;kokpit()">${u.s?"Stokta":"Tükendi"}</button></div>`).join("")}
-function kapatPanel(){document.getElementById("panel").style.display="none";document.getElementById("ana").style.display="block";ciz()}
+const pad=document.getElementById("touchPad");
+pad.addEventListener("touchstart",e=>{e.preventDefault();renderTouches(e.touches)});
+pad.addEventListener("touchmove",e=>{e.preventDefault();renderTouches(e.touches)});
+pad.addEventListener("touchend",e=>{if(e.touches.length<2||e.touches.length>4){clearTimeout(rTimer);rTimer=null;document.getElementById("rRes").innerText=""}});
+function renderTouches(touches){
+  pad.querySelectorAll(".finger").forEach(f=>f.remove());
+  if(touches.length>4){clearTimeout(rTimer);rTimer=null;document.getElementById("rRes").innerText="⚠️ En fazla 4 kişi parmak koyabilir!";return}
+  const rect=pad.getBoundingClientRect();
+  for(let t of touches){const d=document.createElement("div");d.className="finger";d.style.left=(t.clientX-rect.left)+"px";d.style.top=(t.clientY-rect.top)+"px";pad.appendChild(d)}
+  if(touches.length>=2&&touches.length<=4&&!rTimer){
+    document.getElementById("rRes").innerText="⏳ Seçiliyor... Parmaklarınızı çekmeyin!";
+    rTimer=setTimeout(()=>{
+      const f=pad.querySelectorAll(".finger");
+      if(f.length>=2&&f.length<=4){const win=f[Math.floor(Math.random()*f.length)];win.classList.add("loser");document.getElementById("rRes").innerText="💸 KIRMIZI HALKA: HESAP SENDE!"}
+      rTimer=null;
+    },2500);
+  }
+}
+function kokpitAc(){if(prompt("Patron Şifresi (1234):")!=="1234")return location.href=location.pathname;document.getElementById("ana").style.display="none";document.getElementById("panel").style.display="block";document.getElementById("stokList").innerHTML=m.map((u,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #EFE6D8"><span>${u.ad}</span><button class="add" onclick="m[${i}].s=m[${i}].s?0:1;kokpitAc()">${u.s?"Stokta":"Tükendi"}</button></div>`).join("")}
 function ac(id){document.getElementById(id).style.display="flex"}
 function kapat(id){document.getElementById(id).style.display="none"}
+function kapatAll(){document.querySelectorAll(".mod").forEach(x=>x.style.display="none")}
+if(location.search.includes("patron=1"))kokpitAc();
 ciz();
 </script>
 </body>
