@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akıllı Restoran Sistemi</title>
+    <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white font-sans min-h-screen flex flex-col">
+
+    <!-- Üst Bar -->
+    <header class="bg-slate-800 p-4 shadow-md flex justify-between items-center border-b border-slate-700">
+        <div>
+            <h1 class="text-lg font-bold text-amber-400">🚀 Akıllı Restoran</h1>
+            <p id="masa-bilgisi" class="text-xs text-slate-400">Masa 1 • Hoş Geldiniz</p>
+        </div>
+        <button onclick="togglePanel()" id="panel-btn" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-2 rounded-lg border border-slate-600">
+            🔐 Patron Kokpiti
+        </button>
+    </header>
+
+    <!-- MÜŞTERİ EKRANI -->
+    <main id="musteri-ekrani" class="flex-1 p-4 max-w-md mx-auto w-full space-y-6">
+        
+        <!-- Hızlı Aksiyonlar -->
+        <div class="grid grid-cols-2 gap-3">
+            <button onclick="bildirimGonder('Garson Çağırıldı')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3 px-4 rounded-xl shadow-lg active:scale-95 transition">
+                🔔 Garson Çağır
+            </button>
+            <button onclick="bildirimGonder('Hesap İstendi')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold py-3 px-4 rounded-xl shadow-lg active:scale-95 transition">
+                💳 Hesap İste
+            </button>
+        </div>
+
+        <!-- Örnek Menü -->
+        <div>
+            <h2 class="text-md font-semibold text-slate-300 mb-3 border-b border-slate-700 pb-1">🍽️ Günün Menüsü</h2>
+            <div id="menu-listesi" class="space-y-3">
+                <!-- Ürünler JS ile yüklenecek -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- PATRON KOKPİTİ EKRANI (Başlangıçta Gizli) -->
+    <section id="patron-ekrani" class="hidden flex-1 p-4 max-w-md mx-auto w-full space-y-6">
+        <div class="bg-slate-800 p-4 rounded-xl border border-amber-500/40">
+            <h2 class="text-amber-400 font-bold text-lg mb-1">🎛️ Patron Canlı Kokpit</h2>
+            <p class="text-xs text-slate-400">Buradan menüyü anlık yönetebilir ve masa çağrılarını görebilirsiniz.</p>
+        </div>
+
+        <!-- Gelen Çağrılar -->
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+            <h3 class="text-sm font-semibold text-slate-300 mb-2">📡 Canlı Masa Bildirimleri</h3>
+            <ul id="bildirim-listesi" class="text-xs space-y-2 text-slate-400">
+                <li>Henüz aktif çağrı yok...</li>
+            </ul>
+        </div>
+    </section>
+
+    <script>
+        const urunler = [
+            { id: 1, ad: "Özel Soslu Izgara Köfte", fiyat: 320, aciklama: "Közlenmiş biber, domates ve pilav ile" },
+            { id: 2, ad: "Kremalı Mantarlı Tavuk", fiyat: 260, aciklama: "Taze baharatlar ve patates püresi eşliğinde" },
+            { id: 3, ad: "Sıcak Çikolatalı Sufle", fiyat: 140, aciklama: "Dondurma ile servis edilir" }
+        ];
+
+        let aktifEkran = 'musteri';
+
+        function menuyuCiz() {
+            const liste = document.getElementById('menu-listesi');
+            liste.innerHTML = urunler.map(u => `
+                <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-white">${u.ad}</h3>
+                        <p class="text-xs text-slate-400 mt-1">${u.aciklama}</p>
+                        <span class="inline-block mt-2 text-amber-400 font-bold">${u.fiyat} ₺</span>
+                    </div>
+                    <button onclick="alert('${u.ad} sepete eklendi!')" class="bg-slate-700 hover:bg-amber-500 hover:text-slate-900 px-3 py-2 rounded-lg text-sm font-semibold transition">
+                        + Ekle
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function bildirimGonder(tip) {
+            alert('✅ ' + tip + '! İsteğiniz yönetici paneline iletildi.');
+            const liste = document.getElementById('bildirim-listesi');
+            const zaman = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            if (liste.innerHTML.includes('Henüz aktif çağrı yok')) liste.innerHTML = '';
+            liste.innerHTML = `<li class="bg-slate-700/60 p-2 rounded text-amber-300">🔔 <b>Masa 1:</b> ${tip} (${zaman})</li>` + liste.innerHTML;
+        }
+
+        function togglePanel() {
+            const musteri = document.getElementById('musteri-ekrani');
+            const patron = document.getElementById('patron-ekrani');
+            const btn = document.getElementById('panel-btn');
+
+            if (aktifEkran === 'musteri') {
+                const sifre = prompt("Patron Şifresini Girin (Varsayılan: 1234):");
+                if (sifre !== "1234") {
+                    alert("Hatalı şifre!");
+                    return;
+                }
+                musteri.classList.add('hidden');
+                patron.classList.remove('hidden');
+                btn.innerText = "⬅️ Müşteri Ekranı";
+                aktifEkran = 'patron';
+            } else {
+                patron.classList.add('hidden');
+                musteri.classList.remove('hidden');
+                btn.innerText = "🔐 Patron Kokpiti";
+                aktifEkran = 'musteri';
+            }
+        }
+
+        menuyuCiz();
+    </script>
+</body>
+</html>
