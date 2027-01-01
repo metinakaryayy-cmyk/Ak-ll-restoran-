@@ -1,120 +1,214 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Akıllı Restoran Sistemi</title>
-    <script src="https://tailwindcss.com"></script>
-</head>
-<body class="bg-slate-900 text-white font-sans min-h-screen flex flex-col">
+function ruletAc() { modalAc('rulet-modal'); }
+function ruletCevir() {
+    const raw = document.getElementById('rulet-isimler').value;
+    const kisiler = raw.split(',').map(s => s.trim()).filter(Boolean);
+    if (kisiler.length < 2) return alert("En az 2 isim yazın!");
+    let sayac = 0;
+    const interval = setInterval(() => {
+        document.getElementById('rulet-sonuc').innerText = kisiler[Math.floor(Math.random() * kisiler.length)];
+        sayac++;
+        if (sayac > 20) {
+            clearInterval(interval);
+            const secilen = document.getElementById('rulet-sonuc').innerText;
+            document.getElementById('rulet-sonuc').innerText = "💸 HESAP: " + secilen.toUpperCase() + "!";
+            confetti();
+        }
+    }, 80);
+}
 
-    <!-- Üst Bar -->
-    <header class="bg-slate-800 p-4 shadow-md flex justify-between items-center border-b border-slate-700">
-        <div>
-            <h1 class="text-lg font-bold text-amber-400">🚀 Akıllı Restoran</h1>
-            <p id="masa-bilgisi" class="text-xs text-slate-400">Masa 1 • Hoş Geldiniz</p>
-        </div>
-        <button onclick="togglePanel()" id="panel-btn" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-2 rounded-lg border border-slate-600">
-            🔐 Patron Kokpiti
-        </button>
-    </header>
+function sallaAc() { modalAc('salla-modal'); }
+async function odulCek() {
+    const tel = document.getElementById('musteri-tel').value.trim();
+    if (tel.length < 10) return alert("Lütfen geçerli bir telefon numarası girin.");
+    const oduller = ["🍰 Bedava Sıcak Sufle!", "☕ İki Kişilik Türk Kahvesi!", "🏷️ Hesapta %15 İndirim!", "🥤 Bedava Soğuk İçecek!"];
+    const kazanilan = oduller[Math.floor(Math.random() * oduller.length)];
+    await db.from('musteriler').insert([{ telefon: tel, kazanilan_odul: kazanilan }]);
+    const kutu = document.getElementById('odul-sonuc');
+    kutu.innerText = "🎉 TEBRİKLER: " + kazanilan;
+    kutu.classList.remove('hidden');
+    confetti();
+}
 
-    <!-- MÜŞTERİ EKRANI -->
-    <main id="musteri-ekrani" class="flex-1 p-4 max-w-md mx-auto w-full space-y-6">
-        
-        <!-- Hızlı Aksiyonlar -->
-        <div class="grid grid-cols-2 gap-3">
-            <button onclick="bildirimGonder('Garson Çağırıldı')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3 px-4 rounded-xl shadow-lg active:scale-95 transition">
-                🔔 Garson Çağır
-            </button>
-            <button onclick="bildirimGonder('Hesap İstendi')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold py-3 px-4 rounded-xl shadow-lg active:scale-95 transition">
-                💳 Hesap İste
-            </button>
-        </div>
+function sihirbazAc() { modalAc('sihirbaz-modal'); }
+function sihirbazAdim2(tercih) {
+    let oneri = urunler[0];
+    if (tercih === 'orta' && urunler[1]) oneri = urunler[1];
+    if (tercih === 'tatli') oneri = urunler.find(u => u.kategori === 'Tatlı & İçecek') || urunler[0];
+    document.getElementById('sihirbaz-icerik').innerHTML = `
+        <div class="text-center space-y-3">
+            <p class="text-xs text-gray-500">Şefimizin senin için seçtiği en özel lezzet:</p>
+            <img src="${oneri.resim_url}" class="w-32 h-32 mx-auto rounded-2xl object-cover shadow">
+            <h4 class="font-extrabold text-base text-gray-900">${oneri.ad} (${oneri.fiyat} ₺)</h4>
+            <button onclick="sepeteEkle(${oneri.id});modalKapat('sihirbaz-modal')" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold">Hemen Sepete Ekle</button>
+        </div>`;
+}
 
-        <!-- Örnek Menü -->
-        <div>
-            <h2 class="text-md font-semibold text-slate-300 mb-3 border-b border-slate-700 pb-1">🍽️ Günün Menüsü</h2>
-            <div id="menu-listesi" class="space-y-3">
-                <!-- Ürünler JS ile yüklenecek -->
+async function patronGiris() {
+    const sifre = prompt("Patron Kokpit Şifresi (Varsayılan: 1234):");
+    if (sifre !== ayarlar.patron_sifre) return alert("Hatalı şifre!");
+    document.getElementById('musteri-ekrani').classList.add('hidden');
+    document.getElementById('patron-ekrani').classList.remove('hidden');
+    kokpitBildirimleriYukle();
+    kokpitUrunCiz();
+    musteriHavuzuYukle();
+}
+
+function patronCikis() {
+    document.getElementById('patron-ekrani').classList.add('hidden');
+    document.getElementById('musteri-ekrani').classList.remove('hidden');
+}
+
+async function kokpitBildirimleriYukle() {
+    const { data } = await db.from('bildirimler').select('*').order('id', { ascending: false }).limit(15);
+    const alan = document.getElementById('kokpit-bildirimler');
+    if (!data || !data.length) return;
+    alan.innerHTML = data.map(b => `<div class="p-2.5 rounded-xl border ${b.acil ? 'bg-red-50 border-red-200 text-red-700' : 'bg-amber-50 border-amber-200 text-amber-800'} font-bold"><div>${b.masa} • ${b.tip}</div><div class="font-normal text-[11px] mt-0.5">${b.mesaj}</div></div>`).join('');
+}
+
+async function musteriHavuzuYukle() {
+    const { data } = await db.from('musteriler').select('*').order('id', { ascending: false });
+    const alan = document.getElementById('musteri-havuzu-listesi');
+    if (!data || !data.length) return;
+    alan.innerHTML = data.map(m => `<div class="flex justify-between items-center bg-gray-50 p-2 rounded-xl border"><div><p class="font-bold">${m.telefon}</p><p class="text-[10px] text-gray-500">${m.kazanilan_odul}</p></div><a href="https://wa.me{m.telefon.replace(/\D/g,'')}?text=Seni%20özledik!%20Bu%20akşam%20kahven%20ve%20tatlın%20bizden%20☕🍰" target="_blank" class="bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg font-bold text-[11px]">📲 Geri Çağır</a></div>`).join('');
+}
+
+function kokpitUrunCiz() {
+    const liste = document.getElementById('kokpit-urunler');
+    liste.innerHTML = urunler.map(u => `<div class="flex justify-between items-center border p-2.5 rounded-xl text-xs"><div><p class="font-bold">${u.ad}</p><p class="text-orange-600 font-extrabold">${u.fiyat} ₺</p></div><div class="flex gap-1.5"><button onclick="fiyatGuncelle(${u.id}, ${u.fiyat})" class="bg-gray-100 px-2.5 py-1.5 rounded-lg font-bold">Fiyat</button><button onclick="stokGuncelle(${u.id}, ${!u.stok})" class="${u.stok ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} px-2.5 py-1.5 rounded-lg font-bold">${u.stok ? 'Stokta' : 'Tükendi'}</button></div></div>`).join('');
+}
+
+async function fiyatGuncelle(id, eski) {
+    const yeni = prompt("Yeni fiyat (₺):", eski);
+    if (yeni && !isNaN(yeni)) await db.from('urunler').update({ fiyat: Number(yeni) }).eq('id', id);
+}
+
+async function stokGuncelle(id, yeniStok) {
+    await db.from('urunler').update({ stok: yeniStok }).eq('id', id);
+}
+
+async function yeniUrunEkle() {
+    const ad = prompt("Ürün Adı:");
+    const fiyat = prompt("Fiyatı (₺):");
+    if (ad && fiyat) await db.from('urunler').insert([{ ad, kategori: 'Kebap & Izgara', fiyat: Number(fiyat), aciklama: 'Şefin özel tarifi' }]);
+}
+
+async function acilIndirimTetikle() {
+    const yeniDurum = !ayarlar.acil_indirim_aktif;
+    await db.from('ayarlar').update({ acil_indirim_aktif: yeniDurum }).eq('id', 1);
+    alert(yeniDurum ? "🚨 ACİL İNDİRİM AKTİF! Tüm müşterilerde %20 indirim ve alarm açıldı!" : "Acil indirim kapatıldı.");
+}
+
+function modalAc(id) { document.getElementById(id).classList.remove('hidden'); }
+function modalKapat(id) { document.getElementById(id).classList.add('hidden'); }
+
+baslat();
+    <!-- PATRON CANLI KOKPİT -->
+    <section id="patron-ekrani" class="hidden max-w-5xl mx-auto p-4 space-y-5">
+        <div class="bg-gray-900 text-white p-5 rounded-2xl shadow-lg flex flex-wrap justify-between items-center gap-3">
+            <div>
+                <h2 class="font-extrabold text-lg text-amber-400">🎛️ Patron Canlı Kokpit & Radar</h2>
+                <p class="text-xs text-gray-400">Tüm değişiklikler müşterilerin ekranına anında yansır.</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="acilIndirimTetikle()" id="acil-btn" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow animate-pulse">
+                    🚨 Acil Müşteri İndirimi Aç/Kapat
+                </button>
+                <button onclick="patronCikis()" class="bg-white/10 text-xs px-3.5 py-2 rounded-xl font-bold">Müşteri Ekranı</button>
             </div>
         </div>
 
-    </main>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-2xl border shadow-sm">
+                <h3 class="font-extrabold text-sm mb-3 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span> Canlı Çağrılar & Gizli Şikayetler
+                </h3>
+                <div id="kokpit-bildirimler" class="space-y-2 max-h-72 overflow-y-auto text-xs">
+                    <p class="text-gray-400 italic">Henüz bildirim yok...</p>
+                </div>
+            </div>
 
-    <!-- PATRON KOKPİTİ EKRANI (Başlangıçta Gizli) -->
-    <section id="patron-ekrani" class="hidden flex-1 p-4 max-w-md mx-auto w-full space-y-6">
-        <div class="bg-slate-800 p-4 rounded-xl border border-amber-500/40">
-            <h2 class="text-amber-400 font-bold text-lg mb-1">🎛️ Patron Canlı Kokpit</h2>
-            <p class="text-xs text-slate-400">Buradan menüyü anlık yönetebilir ve masa çağrılarını görebilirsiniz.</p>
+            <div class="bg-white p-4 rounded-2xl border shadow-sm">
+                <h3 class="font-extrabold text-sm mb-1">🧲 Müşteri Mıknatısı Havuzu</h3>
+                <p class="text-[11px] text-gray-500 mb-3">Salla Kazan'dan toplanan müşterilere tek tuşla davet atın:</p>
+                <div id="musteri-havuzu-listesi" class="space-y-2 max-h-60 overflow-y-auto text-xs">
+                    <p class="text-gray-400 italic">Henüz kayıtlı müşteri yok...</p>
+                </div>
+            </div>
         </div>
 
-        <!-- Gelen Çağrılar -->
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-            <h3 class="text-sm font-semibold text-slate-300 mb-2">📡 Canlı Masa Bildirimleri</h3>
-            <ul id="bildirim-listesi" class="text-xs space-y-2 text-slate-400">
-                <li>Henüz aktif çağrı yok...</li>
-            </ul>
+        <div class="bg-white p-4 rounded-2xl border shadow-sm">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-extrabold text-sm">📦 Canlı Menü, Fiyat & Stok Kontrolü</h3>
+                <button onclick="yeniUrunEkle()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">+ Yeni Ürün</button>
+            </div>
+            <div id="kokpit-urunler" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
     </section>
 
-    <script>
-        const urunler = [
-            { id: 1, ad: "Özel Soslu Izgara Köfte", fiyat: 320, aciklama: "Közlenmiş biber, domates ve pilav ile" },
-            { id: 2, ad: "Kremalı Mantarlı Tavuk", fiyat: 260, aciklama: "Taze baharatlar ve patates püresi eşliğinde" },
-            { id: 3, ad: "Sıcak Çikolatalı Sufle", fiyat: 140, aciklama: "Dondurma ile servis edilir" }
-        ];
+    <!-- ALT SEPET ÇUBUĞU -->
+    <div id="alt-sepet-bar" class="hidden fixed bottom-16 left-4 right-4 max-w-md mx-auto z-30">
+        <button onclick="sepetAc()" class="w-full bg-orange-600 text-white p-3.5 rounded-2xl shadow-xl flex justify-between items-center font-bold">
+            <div class="flex items-center gap-2">
+                <span id="sepet-sayi" class="bg-white text-orange-600 w-6 h-6 rounded-full text-xs flex items-center justify-center font-extrabold">0</span>
+                <span class="text-sm">Siparişi Tamamla</span>
+            </div>
+            <span id="sepet-tutar" class="text-base font-extrabold">0 ₺</span>
+        </button>
+    </div>
 
-        let aktifEkran = 'musteri';
+    <!-- SABİT ALT MENÜ -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t px-6 py-2 flex justify-around items-center z-40 text-[11px] font-bold text-gray-500">
+        <button onclick="patronCikis()" class="flex flex-col items-center text-orange-600"><span class="text-lg">🍽️</span><span>Menü</span></button>
+        <button onclick="ruletAc()" class="flex flex-col items-center"><span class="text-lg">🎡</span><span>Rulet</span></button>
+        <button onclick="sallaAc()" class="flex flex-col items-center"><span class="text-lg">🎁</span><span>Salla Kazan</span></button>
+        <button onclick="sepetAc()" class="flex flex-col items-center"><span class="text-lg">🛍️</span><span>Sepetim</span></button>
+    </nav>
+    <!-- MODALLAR -->
+    <div id="upsell-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl">
+            <span class="bg-orange-100 text-orange-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full">⚡ KASA SİHİRBAZI TEKLİFİ</span>
+            <h3 class="font-extrabold text-lg mt-2">Yanına Yarı Fiyatına Tatlı + Çay?</h3>
+            <p class="text-xs text-gray-500 mt-1">Bu siparişe özel <b>Sıcak Çikolatalı Sufle + Çay</b> 140 ₺ yerine sadece <b>70 ₺</b>!</p>
+            <div class="mt-4 flex gap-2">
+                <button onclick="upsellOnayla()" class="flex-1 bg-orange-600 text-white font-bold py-3 rounded-xl text-xs">Evet, 70 ₺ Ekle!</button>
+                <button onclick="modalKapat('upsell-modal')" class="px-4 py-3 bg-gray-100 font-bold rounded-xl text-xs">Hayır</button>
+            </div>
+        </div>
+    </div>
 
-        function menuyuCiz() {
-            const liste = document.getElementById('menu-listesi');
-            liste.innerHTML = urunler.map(u => `
-                <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
-                    <div>
-                        <h3 class="font-bold text-white">${u.ad}</h3>
-                        <p class="text-xs text-slate-400 mt-1">${u.aciklama}</p>
-                        <span class="inline-block mt-2 text-amber-400 font-bold">${u.fiyat} ₺</span>
-                    </div>
-                    <button onclick="alert('${u.ad} sepete eklendi!')" class="bg-slate-700 hover:bg-amber-500 hover:text-slate-900 px-3 py-2 rounded-lg text-sm font-semibold transition">
-                        + Ekle
-                    </button>
-                </div>
-            `).join('');
-        }
+    <div id="yorum-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl text-center">
+            <div class="flex justify-end"><button onclick="modalKapat('yorum-modal')" class="text-gray-400 font-bold">✕</button></div>
+            <h3 class="font-extrabold text-lg">Hizmetimizi Puanlayın</h3>
+            <div class="flex justify-center gap-2 my-4 text-3xl">
+                <button onclick="yildizSec(1)">⭐</button><button onclick="yildizSec(2)">⭐</button><button onclick="yildizSec(3)">⭐</button><button onclick="yildizSec(4)">⭐</button><button onclick="yildizSec(5)">⭐</button>
+            </div>
+            <div id="gizli-sikayet-kutu" class="hidden text-left space-y-2 border-t pt-3">
+                <p class="text-xs font-bold text-red-600">Sorunu hemen çözmemiz için doğrudan işletme sahibine yazın:</p>
+                <textarea id="sikayet-input" rows="3" class="w-full border rounded-xl p-2.5 text-xs" placeholder="Yaşadığınız aksaklığı yazın..."></textarea>
+                <button onclick="gizliSikayetYolla()" class="w-full bg-gray-900 text-white font-bold py-2.5 rounded-xl text-xs">Gizlice Patrona İlet</button>
+            </div>
+        </div>
+    </div>
 
-        function bildirimGonder(tip) {
-            alert('✅ ' + tip + '! İsteğiniz yönetici paneline iletildi.');
-            const liste = document.getElementById('bildirim-listesi');
-            const zaman = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-            if (liste.innerHTML.includes('Henüz aktif çağrı yok')) liste.innerHTML = '';
-            liste.innerHTML = `<li class="bg-slate-700/60 p-2 rounded text-amber-300">🔔 <b>Masa 1:</b> ${tip} (${zaman})</li>` + liste.innerHTML;
-        }
+    <div id="rulet-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+        <div class="bg-gray-900 text-white rounded-3xl p-6 max-w-sm w-full text-center">
+            <div class="flex justify-end"><button onclick="modalKapat('rulet-modal')" class="text-gray-400 font-bold">✕</button></div>
+            <h3 class="font-extrabold text-xl text-amber-400">🎡 Hesap Ödeme Ruleti</h3>
+            <input id="rulet-isimler" type="text" placeholder="Örn: Ahmet, Mehmet, Can, Selin" class="w-full mt-3 bg-gray-800 border border-gray-700 rounded-xl p-3 text-xs">
+            <div id="rulet-sonuc" class="my-5 text-2xl font-extrabold text-emerald-400 min-h-[36px]">?</div>
+            <button onclick="ruletCevir()" class="w-full bg-orange-600 py-3.5 rounded-xl font-extrabold text-sm">Ruleti Çevir!</button>
+        </div>
+    </div>
 
-        function togglePanel() {
-            const musteri = document.getElementById('musteri-ekrani');
-            const patron = document.getElementById('patron-ekrani');
-            const btn = document.getElementById('panel-btn');
-
-            if (aktifEkran === 'musteri') {
-                const sifre = prompt("Patron Şifresini Girin (Varsayılan: 1234):");
-                if (sifre !== "1234") {
-                    alert("Hatalı şifre!");
-                    return;
-                }
-                musteri.classList.add('hidden');
-                patron.classList.remove('hidden');
-                btn.innerText = "⬅️ Müşteri Ekranı";
-                aktifEkran = 'patron';
-            } else {
-                patron.classList.add('hidden');
-                musteri.classList.remove('hidden');
-                btn.innerText = "🔐 Patron Kokpiti";
-                aktifEkran = 'musteri';
-            }
-        }
-
-        menuyuCiz();
-    </script>
-</body>
-</html>
+    <div id="salla-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <div class="flex justify-end"><button onclick="modalKapat('salla-modal')" class="text-gray-400 font-bold">✕</button></div>
+            <div class="text-4xl mb-2">🎁</div>
+            <h3 class="font-extrabold text-xl">Salla Kazan!</h3>
+            <input id="musteri-tel" type="tel" placeholder="Telefon Numaranız (05XX...)" class="w-full mt-3 border rounded-xl p-3 text-xs">
+            <div id="odul-sonuc" class="hidden my-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 font-extrabold text-sm"></div>
+            <button onclick="odulCek()" class="w-full mt-3 bg-emerald-600 text-white py-3.5 rounded-xl font-extrabold text-sm">📱 Hediyemi Göster!</button>
+        </div>
+    </div>
+    
