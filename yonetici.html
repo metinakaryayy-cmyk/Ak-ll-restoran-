@@ -1,1 +1,130 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Yönetici & Kasa Kokpiti</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="giris-ekran" class="wrap" style="padding:40px 16px">
+  <div class="mbox" style="margin:0 auto">
+    <div style="text-align:center;margin-bottom:16px">
+      <div class="logo" style="margin:0 auto 10px">🔐</div>
+      <h2>Yönetici & Kasa Girişi</h2>
+      <p style="font-size:12px;color:#A1A1AA;margin-top:4px">Sadece yetkili işletme personeli</p>
+    </div>
+    <input id="mail" type="email" placeholder="Yönetici E-posta Adresi" value="patron@restoran.com">
+    <input id="sifre" type="password" placeholder="Şifre (Varsayılan: 1234)">
+    <button class="add" style="width:100%;padding:14px;margin-top:14px;font-size:14px" onclick="girisYap()">Kokpiti Aç & Zili Aktifleştir 🔔</button>
+  </div>
+</div>
+
+<div id="kokpit-ekran" class="wrap" style="display:none;padding:16px">
+  <div style="background:#18181B;border:1px solid #27272A;padding:16px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div><b style="color:#F59E0B;font-size:16px">🔔 Canlı Kasa & Zil Radarı</b><div style="font-size:11px;color:#34D399">● Sesli Bildirim Aktif</div></div>
+    <button onclick="zilCal()" style="background:#27272A;color:#fff;border:0;padding:8px 12px;border-radius:10px;font-size:11px;font-weight:700">🔊 Zili Test Et</button>
+  </div>
+
+  <div id="bildirim-kutu" style="background:#18181B;border:1px solid #27272A;padding:16px;border-radius:20px;margin-bottom:14px">
+    <b style="font-size:14px">📡 Gelen Çağrılar & Gizli Şikayetler</b>
+    <div id="cagri-liste" style="margin-top:10px;font-size:12px;color:#A1A1AA">Bekleniyor...</div>
+  </div>
+
+  <div style="background:#18181B;border:1px solid #27272A;padding:16px;border-radius:20px;margin-bottom:14px">
+    <b style="font-size:14px">📱 Otomatik Masa QR Kod Üretici</b>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="masa-sayisi" type="number" placeholder="Masa Sayısı (Örn: 10)" value="6" style="margin-top:0">
+      <button class="add" onclick="qrUret()">QR Üret</button>
+    </div>
+    <div id="qr-alan" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px"></div>
+  </div>
+
+  <div style="background:#18181B;border:1px solid #27272A;padding:16px;border-radius:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:14px">📦 Menü Fiyat & Stok</b>
+      <button class="add" onclick="topluZam()">%10 Toplu Zam</button>
+    </div>
+    <div id="urun-yonetim" style="margin-top:10px"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+let sonId = 0;
+
+function girisYap() {
+  const m = document.getElementById("mail").value.trim();
+  const s = document.getElementById("sifre").value.trim();
+  if (!m.includes("@") || s !== "1234") return alert("Hatalı e-posta veya şifre!");
+  zilCal();
+  document.getElementById("giris-ekran").style.display = "none";
+  document.getElementById("kokpit-ekran").style.display = "block";
+  verileriCek();
+  setInterval(verileriCek, 4000);
+}
+
+async function verileriCek() {
+  const b = await api("bildirimler", "GET", null, "?order=id.desc&limit=10");
+  if (b.length) {
+    if (sonId !== 0 && b[0].id > sonId) {
+      zilCal();
+      document.getElementById("bildirim-kutu").classList.add("alarm");
+      setTimeout(() => document.getElementById("bildirim-kutu").classList.remove("alarm"), 4000);
+    }
+    sonId = b[0].id;
+    document.getElementById("cagri-liste").innerHTML = b.map(x => `
+      <div style="padding:10px;border-radius:12px;margin-bottom:8px;background:${x.acil?'#450A0A':'#27272A'};border:1px solid ${x.acil?'#E63946':'#3F3F46'}">
+        <b style="color:#F59E0B">${x.masa} • ${x.tip}</b>
+        <div style="color:#fff;margin-top:3px">${x.mesaj}</div>
+      </div>`).join("");
+  }
+  const u = await api("urunler", "GET", null, "?order=id.asc");
+  if (u.length) {
+    urunler = u;
+    document.getElementById("urun-yonetim").innerHTML = u.map(x => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #27272A;font-size:13px">
+        <span>${x.ad} (<b style="color:#F59E0B">${x.fiyat} ₺</b>)</span>
+        <div style="display:flex;gap:6px">
+          <button onclick="fiyatDegis(${x.id},${x.fiyat})" style="background:#27272A;color:#fff;border:0;padding:6px 10px;border-radius:8px;font-size:11px">Fiyat</button>
+          <button onclick="stokDegis(${x.id},${!x.stok})" style="background:${x.stok?'#064E3B':'#7F1D1D'};color:#fff;border:0;padding:6px 10px;border-radius:8px;font-size:11px">${x.stok?'Stokta':'Tükendi'}</button>
+        </div>
+      </div>`).join("");
+  }
+}
+
+async function fiyatDegis(id, eski) {
+  const y = prompt("Yeni fiyat (₺):", eski);
+  if (y && !isNaN(y)) { await api("urunler", "PATCH", { fiyat: Number(y) }, `?id=eq.${id}`); verileriCek(); }
+}
+
+async function stokDegis(id, dur) {
+  await api("urunler", "PATCH", { stok: dur }, `?id=eq.${id}`);
+  verileriCek();
+}
+
+async function topluZam() {
+  if (!confirm("Tüm menüye %10 zam uygulansın mı?")) return;
+  for (let u of urunler) {
+    await api("urunler", "PATCH", { fiyat: Math.round(Number(u.fiyat) * 1.1) }, `?id=eq.${u.id}`);
+  }
+  verileriCek();
+}
+
+function qrUret() {
+  const adet = Number(document.getElementById("masa-sayisi").value) || 6;
+  const base = location.href.replace("yonetici.html", "index.html");
+  let html = "";
+  for (let i = 1; i <= adet; i++) {
+    const link = encodeURIComponent(base + "?masa=" + i);
+    html += `<div style="background:#fff;color:#000;padding:10px;border-radius:14px;text-align:center">
+      <img src="https://qrserver.com{link}" style="width:110px;height:110px">
+      <div style="font-weight:800;font-size:13px;margin-top:4px">MASA ${i}</div>
+      <div style="font-size:10px;color:#555">Menü • Garson • Ödül</div>
+    </div>`;
+  }
+  document.getElementById("qr-alan").innerHTML = html;
+}
+</script>
+</body>
+</html>
