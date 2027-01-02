@@ -184,4 +184,180 @@ function CustomerMenuPage() {
           </button>
         </div>
       )}
-      
+            {activeTab === 'menu' && (
+        <div className="pt-4">
+          <div className="flex gap-2 overflow-x-auto px-4 pb-3">
+            <button
+              onClick={() => setActiveCat('all')}
+              className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold ${
+                activeCat === 'all' ? 'bg-amber-400 text-black' : 'bg-neutral-900 text-neutral-300 border border-neutral-800'
+              }`}
+            >
+              {t.all}
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCat(cat.id)}
+                className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold ${
+                  activeCat === cat.id ? 'bg-amber-400 text-black' : 'bg-neutral-900 text-neutral-300 border border-neutral-800'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-3 px-4 mt-1">
+            {filteredProducts.length === 0 && (
+              <div className="rounded-2xl bg-neutral-900/60 border border-neutral-800 p-8 text-center text-sm text-neutral-400">
+                {t.empty}
+              </div>
+            )}
+            {filteredProducts.map((item) => (
+              <div key={item.id} className="flex items-center justify-between rounded-2xl bg-neutral-900 border border-neutral-800 p-4">
+                <div className="pr-3">
+                  <h3 className="font-bold text-neutral-100">{item.name}</h3>
+                  {item.description && <p className="text-xs text-neutral-400 mt-1">{item.description}</p>}
+                </div>
+                <span className="rounded-xl bg-amber-400/10 border border-amber-400/30 px-3 py-1.5 text-sm font-extrabold text-amber-400 whitespace-nowrap">
+                  {formatKurusToTL(item.price_kurus)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'fun' && (
+        <FunSection
+          t={t}
+          products={products}
+          defaultReward={settings?.spin_reward}
+          onWinCoupon={handleWinCoupon}
+        />
+      )}
+
+      {activeTab === 'rate' && (
+        <div className="p-4">
+          <div className="rounded-2xl bg-neutral-900 border border-neutral-800 p-5">
+            <h2 className="text-base font-extrabold text-amber-400">⭐ {t.rateTitle}</h2>
+            <p className="text-xs text-neutral-400 mt-1">{t.rateSub}</p>
+
+            <div className="flex gap-2 mt-4">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  onClick={() => handleStarClick(star)}
+                  className={`flex-1 rounded-xl py-3 text-xl font-bold transition ${
+                    selectedStar && selectedStar >= star
+                      ? 'bg-amber-400 text-black scale-105'
+                      : 'bg-neutral-950 border border-neutral-800 text-neutral-500'
+                  }`}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+
+            {selectedStar && selectedStar >= 4 && (
+              <div className="mt-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-4 text-center">
+                <p className="text-sm font-bold text-emerald-300">
+                  Teşekkürler! Google yorum sayfamız açıldı.
+                </p>
+                {settings?.google_review_url && (
+                  <a
+                    href={settings.google_review_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-block rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-black"
+                  >
+                    Google'da Yorum Yap
+                  </a>
+                )}
+              </div>
+            )}
+
+            {selectedStar && selectedStar <= 3 && (
+              <div className="mt-4 space-y-3">
+                {reviewSent ? (
+                  <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 text-sm text-amber-300">
+                    {t.feedbackSent}
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-xs text-rose-400 font-medium">{t.lowRateWarn}</p>
+                    <textarea
+                      value={comment}
+                      onChange={(e) => setComment(e.target.value)}
+                      placeholder={t.placeholder}
+                      rows={3}
+                      className="w-full rounded-xl bg-neutral-950 border border-neutral-800 p-3 text-sm text-white"
+                    />
+                    <button
+                      onClick={() => feedbackMutation.mutate()}
+                      className="w-full rounded-xl bg-rose-600 py-3 text-sm font-bold text-white"
+                    >
+                      {t.sendFeedback}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'actions' && (
+        <div className="space-y-3 p-4">
+          <button
+            onClick={() => callMutation.mutate('garson')}
+            className="w-full rounded-2xl bg-amber-500 p-4 text-base font-extrabold text-black shadow-lg active:scale-95 transition"
+          >
+            🔔 {t.callWaiter}
+          </button>
+          <button
+            onClick={() => callMutation.mutate('hesap')}
+            className="w-full rounded-2xl bg-rose-600 p-4 text-base font-extrabold text-white shadow-lg active:scale-95 transition"
+          >
+            💳 {t.askBill}
+          </button>
+          <button
+            onClick={() => {
+              navigator.clipboard?.writeText(settings?.wifi_pass || '')
+              notify(`${t.wifiCopy}: ${settings?.wifi_pass}`)
+            }}
+            className="w-full rounded-2xl bg-neutral-900 border border-neutral-800 p-4 text-left"
+          >
+            <div className="text-xs text-neutral-400">📶 Wi-Fi: {settings?.wifi_name}</div>
+            <div className="text-sm font-bold text-emerald-400 mt-1">
+              Şifre: {settings?.wifi_pass} (Dokun ve Kopyala)
+            </div>
+          </button>
+        </div>
+      )}
+
+      <nav className="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-md bg-neutral-900/95 backdrop-blur-md border-t border-neutral-800 px-2 py-2">
+        <div className="grid grid-cols-4 gap-1">
+          {[
+            ['menu', '🍽️', t.menu],
+            ['fun', '🎮', t.fun],
+            ['rate', '⭐', t.rate],
+            ['actions', '🔔', t.actions],
+          ].map(([key, icon, label]) => (
+            <button
+              key={key}
+              onClick={() => setActiveTab(key as typeof activeTab)}
+              className={`flex flex-col items-center rounded-xl py-2 text-[11px] font-bold transition ${
+                activeTab === key ? 'bg-amber-400 text-black' : 'text-neutral-400'
+              }`}
+            >
+              <span className="text-base">{icon}</span>
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+    </div>
+  )
+}
