@@ -62,3 +62,83 @@ export const adminLogin = createServerFn({ method: 'POST' })
     }
     throw new Error('E-posta veya şifre hatalı')
   })
+export const getAdminData = createServerFn({ method: 'GET' }).handler(async () => {
+  const db = getSupabaseAdmin()
+  const [settings, tables, categories, products, calls, feedbacks] = await Promise.all([
+    db.from('qr_settings').select('*').eq('id', 1).single(),
+    db.from('qr_tables').select('*').order('table_no'),
+    db.from('qr_categories').select('*').order('sort_order'),
+    db.from('qr_products').select('*').order('name'),
+    db.from('qr_calls').select('*').eq('status', 'bekliyor').order('created_at', { ascending: false }),
+    db.from('qr_feedbacks').select('*').order('created_at', { ascending: false }).limit(30),
+  ])
+
+  return {
+    settings: settings.data,
+    tables: tables.data ?? [],
+    categories: categories.data ?? [],
+    products: products.data ?? [],
+    calls: calls.data ?? [],
+    feedbacks: feedbacks.data ?? [],
+  }
+})
+
+export const updateSettings = createServerFn({ method: 'POST' })
+  .validator((d: {
+    restaurant_name: string
+    wifi_name: string
+    wifi_pass: string
+    google_review_url: string
+    spin_reward: string
+  }) => d)
+  .handler(async ({ data }) => {
+    const db = getSupabaseAdmin()
+    await db.from('qr_settings').update(data).eq('id', 1)
+    return { ok: true }
+  })
+
+export const addCategory = createServerFn({ method: 'POST' })
+  .validator((d: { name: string }) => d)
+  .handler(async ({ data }) => {
+    const db = getSupabaseAdmin()
+    await db.from('qr_categories').insert({ name: data.name })
+    return { ok: true }
+  })
+
+export const addProduct = createServerFn({ method: 'POST' })
+  .validator((d: { category_id: string; name: string; description: string; price_kurus: number }) => d)
+  .handler(async ({ data }) => {
+    const db = getSupabaseAdmin()
+    await db.from('qr_products').insert({
+      category_id: data.category_id,
+      name: data.name,
+      description: data.description,
+      price_kurus: Math.round(data.price_kurus),
+    })
+    return { ok: true }
+  })
+
+export const deleteProduct = createServerFn({ method: 'POST' })
+  .validator((d: { id: string }) => d)
+  .handler(async ({ data }) => {
+    const db = getSupabaseAdmin()
+    await db.from('qr_products').delete().eq('id', data.id)
+    return { ok: true }
+  })
+
+export const addTable = createServerFn({ method: 'POST' })
+  .validator((d: { table_no: string }) => d)
+  .handler(async ({ data }) => {
+    const db = getSupabaseAdmin()
+    await db.from('qr_tables').insert({ table_no: data.table_no })
+    return { ok: true }
+  })
+
+export const resolveCall = createServerFn({ method: 'POST' })
+  .validator((d: { id: string }) => d)
+  .handler(async ({ data }) => {
+    const db = getSupabaseAdmin()
+    await db.from('qr_calls').update({ status: 'tamamlandi' }).eq('id', data.id)
+    return { ok: true }
+  })
+  
