@@ -1,4 +1,4 @@
-import { createServerFn } from '@tanstack/start'
+import { createServerFn } from '@tanstack/react-start'
 import { getSupabaseAdmin } from '../utils/supabase'
 
 export const getStoreData = createServerFn({ method: 'GET' }).handler(async () => {
@@ -19,7 +19,7 @@ export const getStoreData = createServerFn({ method: 'GET' }).handler(async () =
 })
 
 export const createTableCall = createServerFn({ method: 'POST' })
-  .validator((d: { table_no: string; call_type: string }) => d)
+  .inputValidator((d: { table_no: string; call_type: string }) => d)
   .handler(async ({ data }) => {
     const db = getSupabaseAdmin()
     const { error } = await db.from('qr_calls').insert({
@@ -32,7 +32,7 @@ export const createTableCall = createServerFn({ method: 'POST' })
   })
 
 export const submitCustomerFeedback = createServerFn({ method: 'POST' })
-  .validator((d: { table_no: string; rating: number; comment: string }) => d)
+  .inputValidator((d: { table_no: string; rating: number; comment: string }) => d)
   .handler(async ({ data }) => {
     const db = getSupabaseAdmin()
     await db.from('qr_feedbacks').insert({
@@ -44,7 +44,7 @@ export const submitCustomerFeedback = createServerFn({ method: 'POST' })
   })
 
 export const adminLogin = createServerFn({ method: 'POST' })
-  .validator((d: { email: string; password: string }) => d)
+  .inputValidator((d: { email: string; password: string }) => d)
   .handler(async ({ data }) => {
     const db = getSupabaseAdmin()
     const { data: settings } = await db
@@ -62,8 +62,7 @@ export const adminLogin = createServerFn({ method: 'POST' })
     }
     throw new Error('E-posta veya şifre hatalı')
   })
-
-export const getAdminData = createServerFn({ method: 'GET' }).handler(async () => {
+  export const getAdminData = createServerFn({ method: 'GET' }).handler(async () => {
   const db = getSupabaseAdmin()
   const [settings, tables, categories, products, calls, feedbacks] = await Promise.all([
     db.from('qr_settings').select('*').eq('id', 1).single(),
@@ -85,7 +84,7 @@ export const getAdminData = createServerFn({ method: 'GET' }).handler(async () =
 })
 
 export const updateSettings = createServerFn({ method: 'POST' })
-  .validator((d: {
+  .inputValidator((d: {
     restaurant_name: string
     wifi_name: string
     wifi_pass: string
@@ -99,7 +98,7 @@ export const updateSettings = createServerFn({ method: 'POST' })
   })
 
 export const addCategory = createServerFn({ method: 'POST' })
-  .validator((d: { name: string }) => d)
+  .inputValidator((d: { name: string }) => d)
   .handler(async ({ data }) => {
     const db = getSupabaseAdmin()
     await db.from('qr_categories').insert({ name: data.name })
@@ -107,7 +106,7 @@ export const addCategory = createServerFn({ method: 'POST' })
   })
 
 export const addProduct = createServerFn({ method: 'POST' })
-  .validator((d: { category_id: string; name: string; description: string; price_kurus: number }) => d)
+  .inputValidator((d: { category_id: string; name: string; description: string; price_kurus: number }) => d)
   .handler(async ({ data }) => {
     const db = getSupabaseAdmin()
     await db.from('qr_products').insert({
@@ -120,7 +119,7 @@ export const addProduct = createServerFn({ method: 'POST' })
   })
 
 export const deleteProduct = createServerFn({ method: 'POST' })
-  .validator((d: { id: string }) => d)
+  .inputValidator((d: { id: string }) => d)
   .handler(async ({ data }) => {
     const db = getSupabaseAdmin()
     await db.from('qr_products').delete().eq('id', data.id)
@@ -128,7 +127,7 @@ export const deleteProduct = createServerFn({ method: 'POST' })
   })
 
 export const addTable = createServerFn({ method: 'POST' })
-  .validator((d: { table_no: string }) => d)
+  .inputValidator((d: { table_no: string }) => d)
   .handler(async ({ data }) => {
     const db = getSupabaseAdmin()
     await db.from('qr_tables').insert({ table_no: data.table_no })
@@ -136,10 +135,9 @@ export const addTable = createServerFn({ method: 'POST' })
   })
 
 export const resolveCall = createServerFn({ method: 'POST' })
-  .validator((d: { id: string }) => d)
+  .inputValidator((d: { id: string }) => d)
   .handler(async ({ data }) => {
     const db = getSupabaseAdmin()
     await db.from('qr_calls').update({ status: 'tamamlandi' }).eq('id', data.id)
     return { ok: true }
   })
-  
