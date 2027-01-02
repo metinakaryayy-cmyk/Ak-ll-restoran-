@@ -188,4 +188,98 @@ function AdminPage() {
       )}
       
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  
+        {tab === 'menu' && (
+        <div className="space-y-5">
+          <div className="rounded-2xl bg-neutral-900 p-4 space-y-2">
+            <h3 className="text-sm font-bold text-amber-400">Yeni Kategori Ekle</h3>
+            <div className="flex gap-2">
+              <input
+                value={catName}
+                onChange={(e) => setCatName(e.target.value)}
+                placeholder="Örn: Sıcak İçecekler"
+                className="flex-1 rounded-xl bg-neutral-950 border border-neutral-800 p-2.5 text-sm"
+              />
+              <button
+                onClick={() => {
+                  if (!catName) return
+                  addCategory({ data: { name: catName } }).then(() => {
+                    setCatName('')
+                    refresh()
+                  })
+                }}
+                className="rounded-xl bg-amber-500 px-4 font-bold text-black text-sm"
+              >
+                Ekle
+              </button>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-neutral-900 p-4 space-y-2.5">
+            <h3 className="text-sm font-bold text-amber-400">Yeni Ürün Ekle</h3>
+            <select
+              value={prodCatId}
+              onChange={(e) => setProdCatId(e.target.value)}
+              className="w-full rounded-xl bg-neutral-950 border border-neutral-800 p-2.5 text-sm"
+            >
+              <option value="">Kategori Seçin...</option>
+              {data?.categories?.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+            <input
+              value={prodName}
+              onChange={(e) => setProdName(e.target.value)}
+              placeholder="Ürün Adı (Örn: Türk Kahvesi)"
+              className="w-full rounded-xl bg-neutral-950 border border-neutral-800 p-2.5 text-sm"
+            />
+            <input
+              value={prodDesc}
+              onChange={(e) => setProdDesc(e.target.value)}
+              placeholder="Açıklama (İsteğe bağlı)"
+              className="w-full rounded-xl bg-neutral-950 border border-neutral-800 p-2.5 text-sm"
+            />
+            <input
+              type="number"
+              value={prodPriceTL}
+              onChange={(e) => setProdPriceTL(e.target.value)}
+              placeholder="Fiyat TL (Örn: 85.50)"
+              className="w-full rounded-xl bg-neutral-950 border border-neutral-800 p-2.5 text-sm"
+            />
+            <button
+              onClick={() => {
+                if (!prodCatId || !prodName || !prodPriceTL) return
+                const price_kurus = Math.round(parseFloat(prodPriceTL) * 100)
+                addProduct({
+                  data: { category_id: prodCatId, name: prodName, description: prodDesc, price_kurus },
+                }).then(() => {
+                  setProdName('')
+                  setProdDesc('')
+                  setProdPriceTL('')
+                  refresh()
+                })
+              }}
+              className="w-full rounded-xl bg-emerald-500 py-2.5 font-bold text-black text-sm"
+            >
+              Ürünü Kaydet
+            </button>
+          </div>
+
+          <div className="space-y-2">
+            {data?.products?.map((p) => (
+              <div key={p.id} className="flex items-center justify-between rounded-xl bg-neutral-900 p-3 text-sm">
+                <div>
+                  <span className="font-bold">{p.name}</span>
+                  <span className="ml-2 text-amber-400">{formatKurusToTL(p.price_kurus)}</span>
+                </div>
+                <button
+                  onClick={() => deleteProduct({ data: { id: p.id } }).then(refresh)}
+                  className="text-xs text-rose-400 font-bold"
+                >
+                  Sil
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      
