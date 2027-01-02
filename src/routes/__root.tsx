@@ -1,6 +1,10 @@
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRoute,
+} from '@tanstack/react-router'
 import { useState } from 'react'
 import appCss from '../styles/app.css?url'
 
@@ -21,6 +25,9 @@ function RootComponent() {
 
   return (
     <html lang="tr">
+      <head>
+        <HeadContent />
+      </head>
       <body className="bg-neutral-950 text-neutral-100 antialiased">
         <QueryClientProvider client={queryClient}>
           <Outlet />
