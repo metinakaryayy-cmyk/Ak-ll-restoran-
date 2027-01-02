@@ -25,7 +25,7 @@ function CustomerMenuPage() {
   const [reviewSent, setReviewSent] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ['store-data'],
     queryFn: () => getStoreData(),
   })
@@ -57,6 +57,17 @@ function CustomerMenuPage() {
     },
   })
 
+  if (isError) {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center p-6 text-center text-rose-400">
+        <p className="text-lg font-bold">Bağlantı Hatası</p>
+        <p className="mt-2 text-xs text-neutral-300">
+          {(error as Error)?.message || 'Veritabanına ulaşılamadı.'}
+        </p>
+      </div>
+    )
+  }
+
   if (isLoading || !data) {
     return (
       <div className="flex h-screen items-center justify-center text-amber-400">
@@ -70,6 +81,7 @@ function CustomerMenuPage() {
     activeCat === 'all'
       ? products
       : products.filter((p) => p.category_id === activeCat)
+
   return (
     <div className="mx-auto max-w-md pb-24">
       {toast && (
