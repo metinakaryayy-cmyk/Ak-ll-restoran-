@@ -110,6 +110,82 @@ function AdminPage() {
       </div>
     )
   }
+  return (
+    <div className="mx-auto max-w-2xl p-4 pb-20 space-y-5">
+      <header className="flex items-center justify-between bg-neutral-900 p-4 rounded-2xl border border-neutral-800">
+        <div>
+          <h1 className="font-bold text-amber-400">{data?.settings?.restaurant_name}</h1>
+          <p className="text-xs text-emerald-400">● Canlı Bildirim Zili Aktif</p>
+        </div>
+        <button
+          onClick={playBellSound}
+          className="rounded-xl bg-neutral-800 px-3 py-1.5 text-xs font-semibold"
+        >
+          🔔 Sesi Test Et
+        </button>
+      </header>
 
+      <div className="grid grid-cols-4 gap-2">
+        {[
+          ['calls', `Çağrılar (${data?.calls?.length ?? 0})`],
+          ['menu', 'Menü'],
+          ['qr', 'Masa QR'],
+          ['settings', 'Ayar & İkram'],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => setTab(key as typeof tab)}
+            className={`rounded-xl py-2.5 text-xs font-bold ${
+              tab === key ? 'bg-amber-400 text-black' : 'bg-neutral-900 text-neutral-300'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'calls' && (
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <h2 className="text-sm font-bold text-neutral-300">Bekleyen Masa Çağrıları</h2>
+            {data?.calls?.length === 0 && (
+              <p className="text-xs text-neutral-500 bg-neutral-900 p-4 rounded-xl">Bekleyen çağrı yok.</p>
+            )}
+            {data?.calls?.map((c) => (
+              <div
+                key={c.id}
+                className="flex items-center justify-between rounded-xl bg-rose-950/60 border border-rose-500 p-4"
+              >
+                <div>
+                  <span className="font-extrabold text-white text-base">{c.table_no}</span>
+                  <span className="ml-2 rounded bg-rose-600 px-2 py-0.5 text-xs font-bold uppercase">
+                    {c.call_type === 'hesap' ? '💳 Hesap İstiyor' : '🔔 Garson Çağırıyor'}
+                  </span>
+                </div>
+                <button
+                  onClick={() => resolveCall({ data: { id: c.id } }).then(refresh)}
+                  className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-black"
+                >
+                  Tamamlandı
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-2 pt-4">
+            <h2 className="text-sm font-bold text-neutral-300">Müşteri Yorumları (Gizli Şikayetler Dahil)</h2>
+            {data?.feedbacks?.map((f) => (
+              <div key={f.id} className="rounded-xl bg-neutral-900 border border-neutral-800 p-3 text-xs">
+                <div className="flex justify-between font-bold text-amber-400">
+                  <span>{f.table_no}</span>
+                  <span>{'★'.repeat(f.rating)}</span>
+                </div>
+                <p className="text-neutral-300 mt-1">{f.comment || '(Yorum yazılmadı)'}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
   
