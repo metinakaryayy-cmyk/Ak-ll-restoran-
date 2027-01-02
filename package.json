@@ -23,8 +23,7 @@
   },
   "overrides": {
     "@tanstack/router-plugin": "1.90.0",
-    "@tanstack/router-generator": "1.88.1",
+    "@tanstack/router-generator": "1.89.0",
     "@tanstack/start-config": "1.90.0"
   }
 }
-
